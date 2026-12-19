@@ -1,7 +1,94 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,user-scalable=yes,viewport-fit=cover"><meta name="theme-color" content="#7b5c2e"><meta name="color-scheme" content="light dark"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.svg"><link rel="stylesheet" href="app.css"><title>奇迹课程 · 持续更新阅读版</title></head><body>
-<div class="topbar"><button class="drawerBtn" id="drawerBtn" aria-label="目录">☰</button><div class="brand">奇迹课程 · 阅读版</div><button class="desktopOnly" id="prevTop">← 上一课</button><button class="desktopOnly" id="nextTop">下一课 →</button><button id="updateBtn" title="检查更新">↻</button><button id="installBtn" title="安装应用">安装</button><button id="themeBtn" title="切换阅读底色">纸色</button></div>
-<div class="layout"><aside class="sidebar" id="sidebar"><input id="search" class="search" placeholder="搜索课数或标题…"><div id="nav"></div><div class="status" id="status"></div></aside><main class="main"><div class="reader"><div class="kicker" id="kicker"></div><h1 id="title"></h1><div class="meta" id="meta"></div><div class="versionbar" id="versionbar"></div><div class="tip text-tip">手机和电脑会自动适配。在正文区域双指开合会直接改变字号并自动重新排版，不需要左右拖动；右下角也可调字号和行距。阅读底色可在纸色、白色、夜间之间切换；可在标题下方切换原文、译文或注解。</div><div class="tip scan-tip">可点「放大原页」后横向拖动，或点任意一页打开大图。</div><article class="content" id="content"><div class="loading">正在载入课程…</div></article><div class="bottomnav"><button id="prev">← 上一课</button><button id="next">下一课 →</button></div></div></main></div>
-<div class="controls"><button id="fontPlus" title="增大字号">A+</button><button id="fontMinus" title="减小字号">A−</button><button id="linePlus" title="增大行距">↕+</button><button id="lineMinus" title="减小行距">↕−</button></div>
-<div class="installHelp" id="installHelp"><button id="installClose">×</button><b>安装到手机/电脑</b><br>Android/电脑 Chrome、Edge：浏览器菜单中选择“安装应用”。<br>iPhone/iPad Safari：点“分享” → “添加到主屏幕”。<br><small>PWA 必须从 HTTPS 网站（或 localhost）打开，直接双击本地文件不能启用离线安装。</small></div>
-<script src="app.js"></script></body></html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,user-scalable=yes,viewport-fit=cover">
+  <meta name="theme-color" content="#faf7ef">
+  <meta name="color-scheme" content="light dark">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="stylesheet" href="app.css">
+  <title>奇迹课程 · 持续更新阅读版</title>
+</head>
+<body>
+  <header class="topbar">
+    <button id="drawerBtn" class="mobileOnly" aria-label="打开目录" aria-controls="sidebar" aria-expanded="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg>
+    </button>
+    <div class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M16 12Q10 8 2 9v16q8-1 14 3 6-4 14-3V9q-8-1-14 3v16M16 3v4M8 4l2 3M24 4l-2 3"/>
+      </svg>
+      奇迹课程
+    </div>
+    <div class="lesson-nav desktopOnly">
+      <button id="prevTop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>上一课</button>
+      <button id="nextTop">下一课<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+    </div>
+    <button id="updateBtn" title="检查更新" aria-label="检查更新">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-.6 6M20 4v6h-6"/></svg>
+    </button>
+    <button id="installBtn" title="安装应用" aria-label="安装应用">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+    </button>
+    <button id="settingsBtn" aria-expanded="false" aria-controls="settings">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg>
+      <span>阅读设置</span>
+    </button>
+    <section id="settings" aria-label="阅读设置" hidden>
+      <div class="setting-row">
+        <span>字号</span>
+        <button id="fontMinus" aria-label="减小字号">−</button>
+        <output id="fontValue" aria-label="当前字号"></output>
+        <button id="fontPlus" aria-label="增大字号">+</button>
+      </div>
+      <div class="setting-row">
+        <span>行距</span>
+        <button id="lineMinus" aria-label="减小行距">−</button>
+        <output id="lineValue" aria-label="当前行距"></output>
+        <button id="linePlus" aria-label="增大行距">+</button>
+      </div>
+      <div class="themes" role="group" aria-label="阅读底色">
+        <button data-theme="paper">纸色</button>
+        <button data-theme="white">白色</button>
+        <button data-theme="dark">夜间</button>
+      </div>
+      <small>双指在正文上开合也能调整字号。</small>
+    </section>
+  </header>
+  <div class="layout">
+    <div id="backdrop" hidden></div>
+    <aside class="sidebar" id="sidebar" aria-label="目录">
+      <div class="sidebar-title">
+        <h2>课程目录</h2>
+        <button id="drawerClose" class="mobileOnly" aria-label="关闭目录">×</button>
+      </div>
+      <div class="searchbox">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        <input id="search" type="search" autocomplete="off" aria-label="搜索课号或标题" placeholder="搜索课号或标题">
+      </div>
+      <nav id="nav" aria-label="课程和学习资料"></nav>
+      <div class="status" id="status"></div>
+    </aside>
+    <main class="main">
+      <div class="reader">
+        <div class="kicker" id="kicker"></div>
+        <h1 id="title"></h1>
+        <div class="versionbar" id="versionbar" role="group" aria-label="阅读版本"></div>
+        <div class="scan-tip">点按原页查看大图，放大后可左右拖动。</div>
+        <article class="content" id="content"><div class="loading">正在载入课程…</div></article>
+        <div class="meta" id="meta"></div>
+        <div class="bottomnav"><button id="prev">← 上一课</button><button id="next">下一课 →</button></div>
+      </div>
+    </main>
+  </div>
+  <dialog id="installHelp" aria-label="安装到手机或电脑">
+    <button id="installClose" aria-label="关闭">×</button>
+    <b>安装到手机或电脑</b>
+    <p>Android 或电脑上的 Chrome、Edge 浏览器可在菜单中选择“安装应用”。</p>
+    <p>iPhone 或 iPad 上请在 Safari 中点“分享”，选择“添加到主屏幕”。</p>
+  </dialog>
+  <script src="app.js"></script>
+</body>
+</html>
